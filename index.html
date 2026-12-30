@@ -381,8 +381,8 @@
         function updateTravelerSprite() {
           const directionName = travelerDirection < 0 ? "LW" : "RW";
           const candleSuffix = isDark ? "C" : "";
-          const spritePath = directionName === "LW" && isDark && walkFrame === 2
-            ? "LWC2 .png"
+          const spritePath = directionName === "LW" && isDark
+            ? (walkFrame === 1 ? "LWC1.png" : "LWC2 .png")
             : directionName + candleSuffix + walkFrame + ".PNG";
           if (travelerSprite.getAttribute("src") !== spritePath) {
             travelerSprite.src = spritePath;
