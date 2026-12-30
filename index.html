@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#241613">
+    <title>迴廊巡禮</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <!-- 開場黑幕與古堡探索須知契書 -->
+<div id="intro-overlay" class="intro-overlay">
+  <div class="parchment-container">
+    <!-- 你的開頭底圖 -->
+    <img src="開頭.png" alt="古堡探索須知" class="intro-bg-img">
+    
+    <!-- 覆蓋在圖片上的文字與簽名區 -->
+    <div class="contract-content">
+      <h2 class="contract-title">【古堡探索須知】</h2>
+      
+      <ol class="contract-rules">
+        <li>使用 <span class="key-badge">←</span> <span class="key-badge">→</span> 或 <span class="key-badge">A</span> / <span class="key-badge">D</span> 在長廊中移動，切勿奔跑。</li>
+        <li>想要離開長廊，請點擊畫作翻閱信件，找出鎖住大門的答案。</li>
+        <li class="rule-danger">切勿關掉牆上的壁燈，除非你想獨自待在黑暗裡。</li>
+      </ol>
+
+      <!-- 手寫簽名區 -->
+      <div class="signature-section">
+        <div class="signature-header">
+          <span>訪客簽署（請於下方畫押）：</span>
+          <button type="button" id="clear-sig-btn" class="clear-btn">重寫</button>
+        </div>
+        <canvas id="signature-pad" width="320" height="80"></canvas>
+      </div>
+
+      <!-- 開始按鈕（未簽名前為鎖定狀態） -->
+      <button type="button" id="start-game-btn" class="start-btn" disabled>
+        請先簽下你的名字……
+      </button>
+    </div>
+  </div>
+</div>
+
+<body>
+    
+    <main class="experience" aria-label="房間橫向漫遊">
+      <div class="viewport" id="viewport">
+        <div class="world" id="world">
+          <button class="hallway-door" id="hallway-door" type="button" aria-label="長廊盡頭的門">
+            <img id="hallway-door-image" src="門.png" alt="">
+          </button>
+          <section class="gallery-wall" aria-label="畫廊牆面作品">
+            <figure class="artwork" data-artwork-id="d1" tabindex="0" role="button" aria-label="編輯畫作筆記：搖籃上的粉紅裙少女"><img class="artwork__light" src="白天/d1.PNG" alt="搖籃上的粉紅裙少女"><img class="artwork__dark" src="night/j1.png" alt="" aria-hidden="true"></figure>
+            <figure class="artwork" data-artwork-id="d2" tabindex="0" role="button" aria-label="編輯畫作筆記：夢幻仙境場景"><img class="artwork__light" src="白天/d2.PNG" alt="夢幻仙境場景"><img class="artwork__dark" src="night/j2.png" alt="" aria-hidden="true"></figure>
+            <figure class="artwork" data-artwork-id="d3" tabindex="0" role="button" aria-label="編輯畫作筆記：書寫的手與羽毛筆"><img class="artwork__light" src="白天/d3.PNG" alt="書寫的手與羽毛筆"><img class="artwork__dark" src="night/j3.png" alt="" aria-hidden="true"></figure>
+            <figure class="artwork" data-artwork-id="d4" tabindex="0" role="button" aria-label="編輯畫作筆記：戴藍色頭巾的女子肖像"><img class="artwork__light" src="白天/d4.PNG" alt="戴藍色頭巾的女子肖像"><img class="artwork__dark" src="night/j4.png" alt="" aria-hidden="true"></figure>
+            <figure class="artwork" data-artwork-id="d5" tabindex="0" role="button" aria-label="編輯畫作筆記：戴珍珠項鍊的側面肖像"><img class="artwork__light" src="白天/d5.PNG" alt="戴珍珠項鍊的側面肖像"><img class="artwork__dark" src="night/j5.png" alt="" aria-hidden="true"></figure>
+            <figure class="artwork" data-artwork-id="d6" tabindex="0" role="button" aria-label="編輯畫作筆記：耳環與頸部特寫"><img class="artwork__light" src="白天/d6.PNG" alt="耳環與頸部特寫"><img class="artwork__dark" src="night/j6.png" alt="" aria-hidden="true"></figure>
+            <figure class="artwork" data-artwork-id="d7" tabindex="0" role="button" aria-label="編輯畫作筆記：項鍊與嘴唇特寫"><img class="artwork__light" src="白天/d7.PNG" alt="項鍊與嘴唇特寫"><img class="artwork__dark" src="night/j7.png" alt="" aria-hidden="true"></figure>
+            <figure class="artwork" data-artwork-id="d8" tabindex="0" role="button" aria-label="編輯畫作筆記：玫瑰花與眼睛"><img class="artwork__light" src="白天/d8.PNG" alt="玫瑰花與眼睛"><img class="artwork__dark" src="night/j8.png" alt="" aria-hidden="true"></figure>
+            <figure class="artwork" data-artwork-id="d9" tabindex="0" role="button" aria-label="編輯畫作筆記：玫瑰花圓框畫"><img class="artwork__light" src="白天/d9.PNG" alt="玫瑰花圓框畫"><img class="artwork__dark" src="night/j9.png" alt="" aria-hidden="true"></figure>
+            <figure class="artwork" data-artwork-id="d10" tabindex="0" role="button" aria-label="編輯畫作筆記：蝴蝶與花朵圓框畫"><img class="artwork__light" src="白天/d10.PNG" alt="蝴蝶與花朵圓框畫"><img class="artwork__dark" src="night/j10.png" alt="" aria-hidden="true"></figure>
+          </section>
+          <button class="wall-lamp" id="left-lamp" type="button" aria-label="關燈" aria-pressed="false">
+            <img src="on.PNG" alt="">
+          </button>
+          <button class="wall-lamp" id="right-lamp" type="button" aria-label="關燈" aria-pressed="false">
+            <img src="on.PNG" alt="">
+          </button>
+          <div class="hallway-vignette" aria-hidden="true"></div>
+          <div class="room-darkness" aria-hidden="true"></div>
+          <div class="candle-light" id="candle-light" aria-hidden="true"></div>
+          <div class="traveler" id="traveler" aria-label="漫遊角色">
+            <img class="traveler__sprite" id="traveler-sprite" src="RW1.PNG" alt="女性漫遊角色">
+          </div>
+        </div>
+      </div>
+      <header class="intro">
+        <p class="eyebrow">DO NOT STARE</p>
+        <h1>迴廊巡禮</h1>
+        <p class="instructions">使用 ← → 或 A / D 在長廊中移動，切勿奔跑</p>
+      </header>
+
+      <p class="position" id="position" aria-live="polite">探索房間</p>
+    </main>
+    <div class="artwork-modal" id="artwork-modal" aria-hidden="true" hidden>
+      <div class="artwork-modal__backdrop"></div>
+      <section class="artwork-paper" role="dialog" aria-modal="true" aria-labelledby="artwork-note-title">
+        <h2 class="visually-hidden" id="artwork-note-title"></h2>
+        <div class="artwork-paper__sheet" id="artwork-paper-sheet">
+          <div class="artwork-paper__face artwork-paper__front" id="artwork-paper-front">
+            <img class="artwork-paper__texture" src="紙.png" alt="">
+            <button class="artwork-paper__turn artwork-paper__turn--front" id="artwork-paper-turn-back" type="button" aria-label="翻到信封背面"><span aria-hidden="true">↶</span></button>
+            <div class="artwork-paper__content">
+              <textarea id="artwork-note-text" class="artwork-paper__text" aria-label="正面信紙筆記" readonly></textarea>
+              <div class="artwork-paper__image-tools" hidden>
+                <label class="artwork-paper__image-button" for="artwork-note-images">加入圖片</label>
+                <input id="artwork-note-images" type="file" accept="image/*" multiple>
+              </div>
+              <div id="artwork-note-gallery" class="artwork-paper__gallery" aria-label="已加入的圖片" hidden></div>
+              <p id="artwork-note-status" class="artwork-paper__status visually-hidden" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="artwork-paper__face artwork-paper__back" id="artwork-paper-back" aria-hidden="true" inert>
+            <img class="artwork-paper__texture" src="紙.png" alt="">
+            <button class="artwork-paper__turn artwork-paper__turn--back" id="artwork-paper-turn-front" type="button" aria-label="翻回信紙正面"><span aria-hidden="true">↷</span></button>
+            <div class="artwork-paper__content">
+              <p class="artwork-paper__light-hint" aria-hidden="true">似乎關燈才看得到</p>
+              <textarea id="artwork-note-text-back" class="artwork-paper__text" aria-label="背面信紙筆記" readonly></textarea>
+              <p id="artwork-note-status-back" class="artwork-paper__status visually-hidden" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+        <button class="artwork-paper__close" id="artwork-note-close" type="button" aria-label="關閉">×</button>
+      </section>
+    </div>
+    <div class="door-lock-modal" id="door-lock-modal" aria-hidden="true" hidden>
+      <div class="door-lock-modal__backdrop" aria-hidden="true"></div>
+      <section class="door-lock" role="dialog" aria-modal="true" aria-labelledby="door-lock-title">
+        <button class="door-lock__close" id="door-lock-close" type="button" aria-label="關閉密碼鎖">×</button>
+        <h2 id="door-lock-title">密碼鎖</h2>
+        <p>輸入四位數密碼</p>
+        <form id="door-lock-form">
+          <label class="visually-hidden" for="door-lock-input">四位數密碼</label>
+          <input id="door-lock-input" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-describedby="door-lock-status">
+          <button class="door-lock__submit" type="submit">解鎖</button>
+        </form>
+        <p class="door-lock__status" id="door-lock-status" aria-live="polite"></p>
+      </section>
+    </div>
+    <div class="escape-ending" id="escape-ending" aria-hidden="true" hidden>
+      <p class="escape-ending__message" id="escape-ending-message" tabindex="-1">成功逃出</p>
+    </div>
+    <script>
+      (function () {
+        const viewport = document.getElementById("viewport");
+        const world = document.getElementById("world");
+        const hallwayDoor = document.getElementById("hallway-door");
+        const hallwayDoorImage = document.getElementById("hallway-door-image");
+        const galleryWall = document.querySelector(".gallery-wall");
+        const artworks = galleryWall.querySelectorAll(".artwork");
+        const lamps = document.querySelectorAll(".wall-lamp");
+        const traveler = document.getElementById("traveler");
+        const travelerSprite = document.getElementById("traveler-sprite");
+        const candleLight = document.getElementById("candle-light");
+        const intro = document.querySelector(".intro");
+        const positionLabel = document.getElementById("position");
+        const artworkModal = document.getElementById("artwork-modal");
+        const artworkNoteTitle = document.getElementById("artwork-note-title");
+        const artworkNoteText = document.getElementById("artwork-note-text");
+        const artworkNoteTextBack = document.getElementById("artwork-note-text-back");
+        const artworkNoteImages = document.getElementById("artwork-note-images");
+        const artworkNoteGallery = document.getElementById("artwork-note-gallery");
+        const artworkNoteStatus = document.getElementById("artwork-note-status");
+        const artworkNoteStatusBack = document.getElementById("artwork-note-status-back");
+        const artworkNoteClose = document.getElementById("artwork-note-close");
+        const artworkPaperSheet = document.getElementById("artwork-paper-sheet");
+        const artworkPaperFront = document.getElementById("artwork-paper-front");
+        const artworkPaperBack = document.getElementById("artwork-paper-back");
+        const artworkPaperTurnBack = document.getElementById("artwork-paper-turn-back");
+        const artworkPaperTurnFront = document.getElementById("artwork-paper-turn-front");
+        const doorLockModal = document.getElementById("door-lock-modal");
+        const doorLockForm = document.getElementById("door-lock-form");
+        const doorLockInput = document.getElementById("door-lock-input");
+        const doorLockStatus = document.getElementById("door-lock-status");
+        const doorLockClose = document.getElementById("door-lock-close");
+        const escapeEnding = document.getElementById("escape-ending");
+        const escapeEndingMessage = document.getElementById("escape-ending-message");
+        const keys = new Set();
+        const buttonSound = createAudio("按鈕.mp3", 0.45, false);
+        const paperSound = createAudio("紙張.mp3", 0.65, false);
+        const ambienceSound = createAudio("進場.mp3", 0.35, true);
+        const doorSound = createAudio("開門.mp3", 0.65, false);
+        const footstepsSound = createAudio("腳步聲.mp3", 0.4, true);
+        const galleryOffset = 600;
+        const galleryWidth = 4800;
+        const hallwayEnd = galleryOffset + galleryWidth;
+        let worldWidth = 0;
+        const speed = 5;
+        let travelerX = 0;
+        let cameraX = 0;
+        let isDark = false;
+        let previousLabel = "";
+        let travelerDirection = 1;
+        let walkFrame = 1;
+        let lastFrameAt = 0;
+        let wasMoving = false;
+        let introDismissed = false;
+        let ambienceStarted = false;
+        let ambienceStarting = false;
+        let ambienceStopped = false;
+        let isEscaping = false;
+        let hasEscaped = false;
+        let escapeTargetX = 0;
+        let currentArtworkId = "";
+        let currentArtworkSide = "front";
+        let lastFocusedArtwork = null;
+        let artworkDatabasePromise = null;
+        let imageObjectUrls = [];
+        const defaultArtworkNotes = {
+          d1: {
+            text: "陽光穿過樹葉、裙擺揚起，是整條長廊裡最輕快明亮的風景，彷彿能聽見笑聲。",
+            backText: "這座古堡沒有庭院也沒有天光，鞦韆的繩索直接連著天花板橫樑；那份「輕飄飄」其實是失重與窒息的浪漫化。"
+          },
+          d2: {
+            text: "記錄古堡最後一場盛大舞會的群像，杯觥交錯、燈火輝煌，像是一場永不散場的歡迎儀式。",
+            backText: "賓客看似在敬酒，其實每個人都站在原地動彈不得；數到最後會發現席次之外多出一個影子——「第三聲鐘響時，輪到你舉杯」。"
+          },
+          d3: {
+            text: "女主人習慣在午夜前點起燭火寫信，字跡工整、封蠟完好，彷彿每一封都在等待回音。",
+            backText: "信紙其實從未寄出過，收信人名單裡全是歷代訪客的名字；唯獨第一頁角落用極淡的墨寫著「零封寄出——沒有人離開過這裡」。"
+          },
+          d4: {
+            text: "回眸凝視的少女，耳際的珍珠在燭光下溫潤圓滿，像正準備吐出一個祕密。",
+            backText: "她的笑容不是情緒，而是「檢查訪客是否聽話」的開關；信紙背面壓著一滴乾涸的印記：「第七次回頭前，把她的嘴角收好」。"
+          },
+          d5: {
+            text: "女主人全盛時期的肖像，只允許畫師描繪左側臉龐，要求畫廊裡永遠保持安靜。",
+            backText: "她刻意只露出一半，是因為另一半已經不是人臉；信尾用鉛筆劃了一道刮痕：「一雙眼睛就夠了，別讓她轉正」。"
+          },
+          d6: {
+            text: "垂墜的耳飾捕捉著微弱光線，像是一只安靜的耳朵。",
+            backText: "她把耳朵轉向這個方向，是在替城堡主人數著。"
+          },
+          d7: {
+            text: "貼合頸間的珍珠串鍊，象徵貴族的克制與體面。",
+            backText: "珍珠是為了勒住她即將說出口的警告。"
+          },
+          d8: {
+            text: "帶著露水的淡粉色花束，替室內留下一抹清甜香氣。",
+            backText: "花朵只是用來遮擋視線的裝飾。"
+          },
+          d9: {
+            text: "深色背景襯著一朵盛開的紅薔薇，即使在嚴冬也不見枯萎，是溫室裡最受寵愛的收藏。",
+            backText: "花瓣之所以永遠鮮豔，是因為它吸飽了不該屬於植物的養分。"
+          },
+          d10: {
+            text: "長廊窗台曾停駐過一隻候鳥，畫師替它留下羽毛與輪廓，像是某段短暫停留的紀念。",
+            backText: "：畫裡的鳥沒有眼睛，象徵「看懂了卻不能說出口」的規則；古堡裡所有會飛走的東西，最後都會被框進牆裡。"
+          }
+        };
+
+        function createAudio(source, volume, loop) {
+          const audio = new Audio(source);
+          audio.preload = "auto";
+          audio.volume = volume;
+          audio.loop = loop;
+          return audio;
+        }
+
+        function playSound(audio, label) {
+          if (audio.readyState > 0) audio.currentTime = 0;
+          const playback = audio.play();
+          if (playback && typeof playback.catch === "function") {
+            playback.catch(function (error) {
+              console.error("無法播放" + label + "。", error);
+            });
+          }
+        }
+
+        function stopSound(audio) {
+          audio.pause();
+          if (audio.readyState > 0) audio.currentTime = 0;
+        }
+
+        function startAmbience() {
+          if (ambienceStarted || ambienceStarting || ambienceStopped) return;
+          ambienceStarting = true;
+          const playback = ambienceSound.play();
+          if (!playback || typeof playback.then !== "function") {
+            ambienceStarting = false;
+            ambienceStarted = true;
+            return;
+          }
+          playback.then(function () {
+            ambienceStarting = false;
+            if (ambienceStopped) {
+              stopSound(ambienceSound);
+              return;
+            }
+            ambienceStarted = true;
+          }).catch(function (error) {
+            ambienceStarting = false;
+            if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
+              console.error("無法播放氛圍音樂。", error);
+            }
+          });
+        }
+
+        document.addEventListener("pointerdown", startAmbience);
+        document.addEventListener("keydown", startAmbience);
+        startAmbience();
+        document.addEventListener("click", function (event) {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const button = target.closest("button");
+          if (!button || button.disabled) return;
+          playSound(buttonSound, "按鈕音效");
+        }, true);
+
+        const artworkAdjustments = [
+          { x: 1061, y: -87, scale: 2.0098283549888714 },
+          { x: 1526, y: -399, scale: 2.063333333333333 },
+          { x: 104, y: -374, scale: 1.9 },
+          { x: 0, y: -66, scale: 1.854960171568628 },
+          { x: -237, y: -310, scale: 1.7300000000000002 },
+          { x: -328, y: -116, scale: 1.9867194264069261 },
+          { x: -1222, y: -117, scale: 1.967721734033713 },
+          { x: -1498, y: -119, scale: 1.9877068249070906 },
+          { x: -2378, y: -283, scale: 1.6362056277056276 },
+          { x: -2990, y: -392, scale: 1.6216666666666668 }
+        ];
+        const lampAdjustments = {
+          "left-lamp": { x: -256, y: -248, scale: 1.938888888888889 },
+          "right-lamp": { x: 1136, y: -2, scale: 1.9666666666666666 }
+        };
+
+        galleryWall.style.left = galleryOffset + "px";
+        galleryWall.style.width = galleryWidth + "px";
+
+        function positionDoor() {
+          const travelerVisibleHeight = traveler.offsetWidth * (744 / 768);
+          const doorVisibleHeight = travelerVisibleHeight * 1.1;
+          const isOpen = hallwayDoor.classList.contains("is-open");
+          const doorCanvasHeight = isOpen ? 2688 : 1200;
+          const doorVisiblePixels = isOpen ? 2250 : 935;
+          const doorHeight = doorVisibleHeight * (doorCanvasHeight / doorVisiblePixels);
+          const doorWidth = doorHeight * (675 / 1200);
+          hallwayDoor.style.height = doorHeight + "px";
+          hallwayDoor.style.width = doorWidth + "px";
+          hallwayDoor.style.left = (hallwayEnd + 100) + "px";
+          worldWidth = hallwayEnd + 200 + doorWidth;
+          world.style.width = worldWidth + "px";
+        }
+
+        function artworkBaseWidth() {
+          return Math.max(180, Math.min(300, window.innerWidth * 0.3));
+        }
+
+        function positionArtworks() {
+          const baseWidth = artworkBaseWidth();
+          const cellWidth = galleryWidth / artworks.length;
+          artworks.forEach(function (artwork, index) {
+            const adjustment = artworkAdjustments[index];
+            artwork.style.width = (baseWidth * adjustment.scale) + "px";
+            artwork.style.left = (cellWidth * (index + 0.5) - baseWidth / 2 + adjustment.x) + "px";
+            artwork.style.top = ((galleryWall.clientHeight - baseWidth) / 2 + adjustment.y) + "px";
+          });
+        }
+
+        function lampBaseWidth() {
+          return window.innerWidth <= 600
+            ? Math.max(72, Math.min(100, window.innerWidth * 0.17))
+            : Math.max(82, Math.min(180, window.innerWidth * 0.15));
+        }
+
+        function positionLamps() {
+          positionArtworks();
+          const firstArtwork = artworks[0];
+          const lastArtwork = artworks[artworks.length - 1];
+          const baseWidth = lampBaseWidth();
+          const defaults = {
+            "left-lamp": {
+              x: galleryOffset + firstArtwork.offsetLeft - baseWidth * 0.83 - 12,
+              y: firstArtwork.offsetTop + (firstArtwork.offsetHeight - baseWidth) / 2
+            },
+            "right-lamp": {
+              x: galleryOffset + lastArtwork.offsetLeft + lastArtwork.offsetWidth + 12 - baseWidth * 0.17,
+              y: lastArtwork.offsetTop + (lastArtwork.offsetHeight - baseWidth) / 2
+            }
+          };
+
+          lamps.forEach(function (lamp) {
+            const adjustment = lampAdjustments[lamp.id];
+            const position = defaults[lamp.id];
+            lamp.style.width = (baseWidth * adjustment.scale) + "px";
+            lamp.style.left = (position.x + adjustment.x) + "px";
+            lamp.style.top = (position.y + adjustment.y) + "px";
+          });
+        }
+
+        function updateTravelerSprite() {
+          const directionName = travelerDirection < 0 ? "LW" : "RW";
+          const candleSuffix = isDark ? "C" : "";
+          const spritePath = directionName === "LW" && isDark && walkFrame === 2
+            ? "LWC2 .png"
+            : directionName + candleSuffix + walkFrame + ".PNG";
+          if (travelerSprite.getAttribute("src") !== spritePath) {
+            travelerSprite.src = spritePath;
+          }
+        }
+
+        function positionCandleLight() {
+          const travelerSize = traveler.offsetWidth;
+          const lightSize = travelerSize * 0.68;
+          const candleX = travelerDirection < 0 ? travelerSize * 0.24 : travelerSize * 0.76;
+          const candleY = travelerSize * 0.36;
+          const left = travelerX + candleX - lightSize / 2;
+          const top = viewport.clientHeight - travelerSize + candleY - lightSize / 2;
+          candleLight.style.width = lightSize + "px";
+          candleLight.style.transform = "translate3d(" + left + "px, " + top + "px, 0)";
+        }
+
+        function dismissIntro() {
+          if (introDismissed) return;
+          introDismissed = true;
+          intro.classList.add("is-dismissed");
+        }
+
+        function openArtworkDatabase() {
+          if (artworkDatabasePromise) return artworkDatabasePromise;
+          artworkDatabasePromise = new Promise(function (resolve, reject) {
+            const request = indexedDB.open("room-explorer-artwork-notes", 1);
+            request.onupgradeneeded = function () {
+              const database = request.result;
+              if (!database.objectStoreNames.contains("notes")) {
+                database.createObjectStore("notes", { keyPath: "artworkId" });
+              }
+            };
+            request.onsuccess = function () {
+              resolve(request.result);
+            };
+            request.onerror = function () {
+              reject(request.error || new Error("無法開啟筆記資料庫。"));
+            };
+            request.onblocked = function () {
+              reject(new Error("筆記資料庫正在其他分頁更新，請關閉其他房間漫遊分頁後重試。"));
+            };
+          });
+          return artworkDatabasePromise;
+        }
+
+        async function readArtworkNote(artworkId) {
+          const database = await openArtworkDatabase();
+          return new Promise(function (resolve, reject) {
+            const transaction = database.transaction("notes", "readonly");
+            const request = transaction.objectStore("notes").get(artworkId);
+            request.onsuccess = function () {
+              const defaults = defaultArtworkNotes[artworkId] || {};
+              const note = Object.assign(
+                { artworkId: artworkId, text: "", backText: "", images: [] },
+                defaults,
+                request.result || {}
+              );
+              if (!note.backText && defaults.backText) {
+                note.backText = defaults.backText;
+              }
+              resolve(note);
+            };
+            request.onerror = function () {
+              reject(request.error || new Error("無法讀取畫框筆記。"));
+            };
+          });
+        }
+
+        async function writeArtworkNote(note) {
+          const database = await openArtworkDatabase();
+          return new Promise(function (resolve, reject) {
+            const transaction = database.transaction("notes", "readwrite");
+            transaction.objectStore("notes").put(note);
+            transaction.oncomplete = resolve;
+            transaction.onerror = function () {
+              reject(transaction.error || new Error("無法儲存畫框筆記。"));
+            };
+            transaction.onabort = function () {
+              reject(transaction.error || new Error("畫框筆記儲存已取消。"));
+            };
+          });
+        }
+
+        function showArtworkNoteStatus(message, isError, statusElement) {
+          statusElement = statusElement || artworkNoteStatus;
+          statusElement.textContent = message;
+          statusElement.classList.toggle("is-error", Boolean(isError));
+        }
+
+        function setArtworkPaperSide(showBack, moveFocus) {
+          const nextSide = showBack ? "back" : "front";
+          currentArtworkSide = nextSide;
+          artworkPaperSheet.classList.toggle("is-flipped", showBack);
+          artworkPaperFront.setAttribute("aria-hidden", String(showBack));
+          artworkPaperBack.setAttribute("aria-hidden", String(!showBack));
+          if (showBack) {
+            artworkPaperFront.setAttribute("inert", "");
+            artworkPaperBack.removeAttribute("inert");
+          } else {
+            artworkPaperFront.removeAttribute("inert");
+            artworkPaperBack.setAttribute("inert", "");
+          }
+          if (moveFocus) {
+            (showBack ? artworkPaperTurnFront : artworkPaperTurnBack).focus();
+          }
+        }
+
+        function releaseArtworkImageUrls() {
+          imageObjectUrls.forEach(function (url) {
+            URL.revokeObjectURL(url);
+          });
+          imageObjectUrls = [];
+        }
+
+        function renderArtworkImages(images) {
+          releaseArtworkImageUrls();
+          artworkNoteGallery.replaceChildren();
+          images.forEach(function (image) {
+            const card = document.createElement("figure");
+            card.className = "artwork-paper__image-card";
+            const preview = document.createElement("img");
+            preview.alt = image.name;
+            const imageUrl = URL.createObjectURL(image.blob);
+            imageObjectUrls.push(imageUrl);
+            preview.src = imageUrl;
+            const caption = document.createElement("figcaption");
+            caption.textContent = image.name;
+            const removeButton = document.createElement("button");
+            removeButton.className = "artwork-paper__image-remove";
+            removeButton.type = "button";
+            removeButton.textContent = "移除";
+            removeButton.setAttribute("aria-label", "移除圖片 " + image.name);
+            removeButton.addEventListener("click", function () {
+              const updatedImages = images.filter(function (candidate) {
+                return candidate.id !== image.id;
+              });
+              saveArtworkNote({ images: updatedImages });
+            });
+            card.append(preview, caption, removeButton);
+            artworkNoteGallery.append(card);
+          });
+        }
+
+        async function saveArtworkNote(changes, artworkId, statusElement) {
+          artworkId = artworkId || currentArtworkId;
+          if (!artworkId) return;
+          statusElement = statusElement || (Object.prototype.hasOwnProperty.call(changes, "backText")
+            ? artworkNoteStatusBack
+            : artworkNoteStatus);
+          try {
+            const note = await readArtworkNote(artworkId);
+            const updatedNote = Object.assign({}, note, changes, { artworkId: artworkId });
+            if (currentArtworkId === artworkId) {
+              showArtworkNoteStatus("儲存中…", false, statusElement);
+            }
+            await writeArtworkNote(updatedNote);
+            if (currentArtworkId !== artworkId) return;
+            if (changes.images) renderArtworkImages(updatedNote.images);
+            showArtworkNoteStatus("已儲存", false, statusElement);
+          } catch (error) {
+            console.error("無法儲存畫框筆記。", error);
+            if (currentArtworkId === artworkId) {
+              showArtworkNoteStatus("儲存失敗：" + error.message, true, statusElement);
+            }
+          }
+        }
+
+        async function openArtworkNote(artwork) {
+          currentArtworkId = artwork.dataset.artworkId;
+          lastFocusedArtwork = artwork;
+          artworkNoteTitle.textContent = artwork.querySelector("img").alt;
+          artworkNoteText.value = "";
+          artworkNoteTextBack.value = "";
+          artworkNoteText.disabled = true;
+          artworkNoteTextBack.disabled = true;
+          artworkNoteImages.disabled = true;
+          artworkNoteGallery.replaceChildren();
+          setArtworkPaperSide(false, false);
+          showArtworkNoteStatus("載入中…", false);
+          artworkModal.hidden = false;
+          artworkModal.setAttribute("aria-hidden", "false");
+          keys.clear();
+          playSound(paperSound, "紙張音效");
+
+          try {
+            const note = await readArtworkNote(currentArtworkId);
+            if (!artworkModal.hidden && note.artworkId === currentArtworkId) {
+              artworkNoteText.value = note.text;
+              artworkNoteTextBack.value = note.backText || "";
+              artworkNoteText.disabled = false;
+              artworkNoteTextBack.disabled = false;
+              artworkNoteImages.disabled = false;
+              renderArtworkImages(note.images);
+              showArtworkNoteStatus("", false);
+              showArtworkNoteStatus("", false, artworkNoteStatusBack);
+              artworkNoteClose.focus();
+            }
+          } catch (error) {
+            console.error("無法載入畫框筆記。", error);
+            if (!artworkModal.hidden && artwork.dataset.artworkId === currentArtworkId) {
+              showArtworkNoteStatus("載入失敗：" + error.message, true);
+            }
+          }
+        }
+
+        function closeArtworkNote() {
+          artworkModal.hidden = true;
+          artworkModal.setAttribute("aria-hidden", "true");
+          currentArtworkId = "";
+          releaseArtworkImageUrls();
+          if (lastFocusedArtwork) lastFocusedArtwork.focus();
+        }
+
+        artworks.forEach(function (artwork) {
+          artwork.addEventListener("click", function () {
+            openArtworkNote(artwork);
+          });
+          artwork.addEventListener("keydown", function (event) {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            openArtworkNote(artwork);
+          });
+        });
+
+        artworkPaperTurnBack.addEventListener("click", function () {
+          playSound(paperSound, "紙張音效");
+          setArtworkPaperSide(true, true);
+        });
+        artworkPaperTurnFront.addEventListener("click", function () {
+          playSound(paperSound, "紙張音效");
+          setArtworkPaperSide(false, true);
+        });
+        artworkNoteClose.addEventListener("click", closeArtworkNote);
+        artworkModal.addEventListener("click", function (event) {
+          if (event.target === artworkModal || event.target.classList.contains("artwork-modal__backdrop")) {
+            closeArtworkNote();
+          }
+        });
+
+        artworkNoteImages.addEventListener("change", async function () {
+          const selectedFiles = Array.from(artworkNoteImages.files || []);
+          if (!selectedFiles.length || !currentArtworkId) return;
+          const artworkId = currentArtworkId;
+          try {
+            const note = await readArtworkNote(artworkId);
+            const addedImages = selectedFiles.filter(function (file) {
+              return file.type.startsWith("image/");
+            }).map(function (file) {
+              return {
+                id: crypto.randomUUID(),
+                name: file.name,
+                blob: file
+              };
+            });
+            if (addedImages.length !== selectedFiles.length) {
+              showArtworkNoteStatus("只支援圖片檔案，其他檔案已略過。", true);
+            }
+            if (addedImages.length) {
+              await saveArtworkNote({ images: note.images.concat(addedImages) }, artworkId);
+            }
+          } catch (error) {
+            console.error("無法加入圖片。", error);
+            showArtworkNoteStatus("加入圖片失敗：" + error.message, true);
+          } finally {
+            artworkNoteImages.value = "";
+          }
+        });
+
+        function openDoorLock() {
+          if (isEscaping || hasEscaped || !doorLockModal.hidden) return;
+          keys.clear();
+          doorLockInput.value = "";
+          doorLockStatus.textContent = "";
+          doorLockStatus.classList.remove("is-error");
+          doorLockModal.hidden = false;
+          doorLockModal.setAttribute("aria-hidden", "false");
+          doorLockInput.focus();
+        }
+
+        function closeDoorLock() {
+          if (doorLockModal.hidden) return;
+          doorLockModal.hidden = true;
+          doorLockModal.setAttribute("aria-hidden", "true");
+          hallwayDoor.focus({ preventScroll: true });
+        }
+
+        function beginEscape() {
+          doorLockModal.hidden = true;
+          doorLockModal.setAttribute("aria-hidden", "true");
+          playSound(doorSound, "開門音效");
+          isEscaping = true;
+          keys.clear();
+          hallwayDoorImage.src = "開門 (2).png";
+          hallwayDoor.classList.add("is-open");
+          hallwayDoor.setAttribute("aria-label", "已開啟的門");
+          hallwayDoor.disabled = true;
+          positionDoor();
+          escapeTargetX = Math.min(
+            worldWidth - traveler.offsetWidth,
+            Math.max(travelerX, hallwayDoor.offsetLeft - traveler.offsetWidth * 0.52)
+          );
+          travelerDirection = 1;
+          isDark = true;
+          updateLighting();
+        }
+
+        hallwayDoor.addEventListener("click", openDoorLock);
+        doorLockClose.addEventListener("click", closeDoorLock);
+        doorLockModal.addEventListener("click", function (event) {
+          if (event.target === doorLockModal || event.target.classList.contains("door-lock-modal__backdrop")) {
+            closeDoorLock();
+          }
+        });
+        doorLockInput.addEventListener("input", function () {
+          doorLockInput.value = doorLockInput.value.replace(/\D/g, "").slice(0, 4);
+          doorLockStatus.textContent = "";
+          doorLockStatus.classList.remove("is-error");
+        });
+        doorLockForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          if (doorLockInput.value !== "0713") {
+            doorLockStatus.textContent = doorLockInput.value.length === 4
+              ? "密碼錯誤，請再試一次。"
+              : "請輸入四位數密碼。";
+            doorLockStatus.classList.add("is-error");
+            doorLockInput.select();
+            return;
+          }
+          beginEscape();
+        });
+
+        document.addEventListener("keydown", function (event) {
+          if (!doorLockModal.hidden) {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              closeDoorLock();
+            }
+            return;
+          }
+          if (artworkModal.hidden) return;
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeArtworkNote();
+          }
+        });
+
+        function updateLighting() {
+          lamps.forEach(function (lamp) {
+            lamp.setAttribute("aria-label", isDark ? "開燈" : "關燈");
+            lamp.setAttribute("aria-pressed", String(isDark));
+          });
+          world.classList.toggle("is-dark", isDark);
+          artworkModal.classList.toggle("is-dark", isDark);
+          updateTravelerSprite();
+        }
+
+        function toggleLighting() {
+          isDark = !isDark;
+          updateLighting();
+        }
+
+        lamps.forEach(function (lamp) {
+          lamp.addEventListener("click", function () {
+            dismissIntro();
+            toggleLighting();
+          });
+        });
+
+        function render() {
+          const viewportWidth = viewport.clientWidth;
+          const cameraLimit = Math.max(0, worldWidth - viewportWidth);
+          cameraX = Math.max(0, Math.min(travelerX - viewportWidth * 0.32, cameraLimit));
+          world.style.transform = "translate3d(" + -cameraX + "px, 0, 0)";
+
+          traveler.style.transform = "translate3d(" + travelerX + "px, 0, 0)";
+          positionCandleLight();
+
+          const progress = Math.round((travelerX / (worldWidth - 1)) * 100);
+          const label = progress + "% · 房間探索進度";
+          if (label !== previousLabel && travelerX > 0) {
+            positionLabel.textContent = label;
+            previousLabel = label;
+          } else if (travelerX === 0 && previousLabel) {
+            positionLabel.textContent = "探索房間";
+            previousLabel = "";
+          }
+        }
+
+        function animate(timestamp) {
+          let direction = 0;
+          if (isEscaping) {
+            direction = travelerX < escapeTargetX ? 1 : 0;
+          } else if (doorLockModal.hidden && artworkModal.hidden && !hasEscaped) {
+            if (keys.has("ArrowLeft") || keys.has("a")) direction -= 1;
+            if (keys.has("ArrowRight") || keys.has("d")) direction += 1;
+            direction = Math.sign(direction);
+          }
+
+          if (direction !== 0) {
+            if (!wasMoving) playSound(footstepsSound, "腳步聲");
+            const movementLimit = isEscaping ? escapeTargetX : worldWidth - traveler.offsetWidth;
+            travelerX = Math.max(0, Math.min(movementLimit, travelerX + direction * speed));
+            if (direction !== travelerDirection || !wasMoving) {
+              travelerDirection = direction;
+              walkFrame = 1;
+              lastFrameAt = timestamp;
+            } else if (timestamp - lastFrameAt >= 180) {
+              walkFrame = walkFrame === 1 ? 2 : 1;
+              lastFrameAt = timestamp;
+            }
+            wasMoving = true;
+            traveler.classList.add("is-moving");
+          } else {
+            if (wasMoving) stopSound(footstepsSound);
+            walkFrame = 1;
+            wasMoving = false;
+            traveler.classList.remove("is-moving");
+          }
+
+          updateTravelerSprite();
+          if (isEscaping && travelerX >= escapeTargetX) {
+            isEscaping = false;
+            hasEscaped = true;
+            keys.clear();
+            positionLabel.hidden = true;
+            ambienceStopped = true;
+            stopSound(ambienceSound);
+            escapeEnding.hidden = false;
+            escapeEnding.setAttribute("aria-hidden", "false");
+            requestAnimationFrame(function () {
+              escapeEnding.classList.add("is-visible");
+              escapeEndingMessage.focus();
+            });
+          }
+
+          render();
+          requestAnimationFrame(animate);
+        }
+
+        document.addEventListener("keydown", function (event) {
+          if (!doorLockModal.hidden || !artworkModal.hidden || isEscaping || hasEscaped) return;
+          const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+          if (["ArrowLeft", "ArrowRight", "a", "d"].includes(key)) {
+            event.preventDefault();
+            dismissIntro();
+            keys.add(key);
+          }
+        });
+
+        document.addEventListener("keyup", function (event) {
+          const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+          keys.delete(key);
+        });
+
+        window.addEventListener("blur", function () {
+          keys.clear();
+        });
+
+        viewport.addEventListener("wheel", function (event) {
+          if (isEscaping || hasEscaped || !doorLockModal.hidden || !artworkModal.hidden) return;
+          const wheelDistance = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+          if (wheelDistance !== 0) {
+            event.preventDefault();
+            travelerDirection = wheelDistance < 0 ? -1 : 1;
+            walkFrame = 1;
+            travelerX = Math.max(0, Math.min(worldWidth - traveler.offsetWidth, travelerX + wheelDistance));
+            updateTravelerSprite();
+            render();
+          }
+        }, { passive: false });
+
+        window.addEventListener("resize", function () {
+          positionDoor();
+          positionLamps();
+          render();
+        });
+        positionDoor();
+        positionLamps();
+        render();
+        requestAnimationFrame(animate);
+      })();
+      </script>
+
+    <script src="script.js"></script>
+
+  </body>
+
+</html>
