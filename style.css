@@ -37,6 +37,28 @@ button {
   isolation: isolate;
 }
 
+.restart-button {
+  position: absolute;
+  top: clamp(16px, 3vh, 28px);
+  left: clamp(16px, 3vw, 28px);
+  z-index: 10;
+  padding: 8px 14px;
+  border: 1px solid rgb(231 189 138 / 58%);
+  border-radius: 4px;
+  background: rgb(22 14 12 / 78%);
+  color: #f2dfc5;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.restart-button:hover,
+.restart-button:focus-visible {
+  border-color: rgb(231 189 138 / 88%);
+  background: rgb(74 39 25 / 82%);
+}
+
 .viewport {
   position: absolute;
   inset: 0;

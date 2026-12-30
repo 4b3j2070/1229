@@ -43,6 +43,7 @@
 <body>
     
     <main class="experience" aria-label="房間橫向漫遊">
+      <button class="restart-button" id="restart-button" type="button">重新開始</button>
       <div class="viewport" id="viewport">
         <div class="world" id="world">
           <button class="hallway-door" id="hallway-door" type="button" aria-label="長廊盡頭的門">
@@ -139,6 +140,7 @@
         const galleryWall = document.querySelector(".gallery-wall");
         const artworks = galleryWall.querySelectorAll(".artwork");
         const lamps = document.querySelectorAll(".wall-lamp");
+        const restartButton = document.getElementById("restart-button");
         const traveler = document.getElementById("traveler");
         const travelerSprite = document.getElementById("traveler-sprite");
         const candleLight = document.getElementById("candle-light");
@@ -254,8 +256,8 @@
             backText: "花瓣之所以永遠鮮豔，是因為它吸飽了不該屬於植物的養分。"
           },
           d10: {
-            text: "長廊窗台曾停駐過一隻候鳥，畫師替它留下羽毛與輪廓，像是某段短暫停留的紀念。",
-            backText: "：畫裡的鳥沒有眼睛，象徵「看懂了卻不能說出口」的規則；古堡裡所有會飛走的東西，最後都會被框進牆裡。"
+            text: "蝴蝶停在花朵中央，翅膀與花瓣近乎融為一體，像一幅只為這條長廊留存的紀念。",
+            backText: "畫裡的蝴蝶沒有眼睛，象徵「看懂了卻不能說出口」的規則；古堡裡所有會飛走的東西，最後都會被框進牆裡。"
           }
         };
 
@@ -330,8 +332,8 @@
           { x: -2990, y: -392, scale: 1.6216666666666668 }
         ];
         const lampAdjustments = {
-          "left-lamp": { x: -256, y: -248, scale: 1.938888888888889 },
-          "right-lamp": { x: 1136, y: -2, scale: 1.9666666666666666 }
+          "left-lamp": { x: -256, y: 0, scale: 1.95 },
+          "right-lamp": { x: 1086, y: 0, scale: 1.95 }
         };
 
         galleryWall.style.left = galleryOffset + "px";
@@ -378,14 +380,17 @@
           const firstArtwork = artworks[0];
           const lastArtwork = artworks[artworks.length - 1];
           const baseWidth = lampBaseWidth();
+          const lampScale = lampAdjustments["left-lamp"].scale;
+          const lampHeight = baseWidth * lampScale;
+          const commonLampTop = (galleryWall.clientHeight - lampHeight) / 2;
           const defaults = {
             "left-lamp": {
               x: galleryOffset + firstArtwork.offsetLeft - baseWidth * 0.83 - 12,
-              y: firstArtwork.offsetTop + (firstArtwork.offsetHeight - baseWidth) / 2
+              y: commonLampTop
             },
             "right-lamp": {
               x: galleryOffset + lastArtwork.offsetLeft + lastArtwork.offsetWidth + 12 - baseWidth * 0.17,
-              y: lastArtwork.offsetTop + (lastArtwork.offsetHeight - baseWidth) / 2
+              y: commonLampTop
             }
           };
 
@@ -430,6 +435,30 @@
           intro.classList.add("is-dismissed");
         }
 
+        restartButton.addEventListener("click", function () {
+          keys.clear();
+          closeArtworkNote();
+          doorLockModal.hidden = true;
+          escapeEnding.hidden = true;
+          escapeEnding.classList.remove("is-visible");
+          isEscaping = false;
+          hasEscaped = false;
+          isDark = false;
+          travelerX = 0;
+          cameraX = 0;
+          travelerDirection = 1;
+          walkFrame = 1;
+          previousLabel = "";
+          positionLabel.textContent = "探索房間";
+          updateLighting();
+          updateTravelerSprite();
+          introDismissed = true;
+          intro.classList.add("is-dismissed");
+          const introOverlay = document.getElementById("intro-overlay");
+          introOverlay.style.display = "none";
+          render();
+        });
+
         function openArtworkDatabase() {
           if (artworkDatabasePromise) return artworkDatabasePromise;
           artworkDatabasePromise = new Promise(function (resolve, reject) {
@@ -460,14 +489,16 @@
             const request = transaction.objectStore("notes").get(artworkId);
             request.onsuccess = function () {
               const defaults = defaultArtworkNotes[artworkId] || {};
+              const storedNote = request.result || {};
               const note = Object.assign(
                 { artworkId: artworkId, text: "", backText: "", images: [] },
-                defaults,
-                request.result || {}
+                storedNote,
+                {
+                  artworkId: artworkId,
+                  text: defaults.text || storedNote.text || "",
+                  backText: defaults.backText || storedNote.backText || ""
+                }
               );
-              if (!note.backText && defaults.backText) {
-                note.backText = defaults.backText;
-              }
               resolve(note);
             };
             request.onerror = function () {
