@@ -171,6 +171,26 @@
         const ambienceSound = createAudio("進場.mp3", 0.35, true);
         const doorSound = createAudio("開門.mp3", 0.65, false);
         const footstepsSound = createAudio("腳步聲.mp3", 0.4, true);
+        const travelerSpritePaths = [
+          "LW1.PNG",
+          "LW2.PNG",
+          "LWC1.png",
+          "LWC2 .png",
+          "RW1.PNG",
+          "RW2.PNG",
+          "RWC1.PNG",
+          "RWC2.PNG"
+        ];
+        const travelerSpritePreloads = new Map();
+        travelerSpritePaths.forEach(function (source) {
+          const image = new Image();
+          image.decoding = "async";
+          image.src = source;
+          travelerSpritePreloads.set(source, image);
+          image.decode().catch(function (error) {
+            console.error("無法預載角色圖片 " + source + "。", error);
+          });
+        });
         const galleryOffset = 600;
         const galleryWidth = 4800;
         const hallwayEnd = galleryOffset + galleryWidth;
@@ -384,8 +404,12 @@
           const spritePath = directionName === "LW" && isDark
             ? (walkFrame === 1 ? "LWC1.png" : "LWC2 .png")
             : directionName + candleSuffix + walkFrame + ".PNG";
-          if (travelerSprite.getAttribute("src") !== spritePath) {
-            travelerSprite.src = spritePath;
+          const preloadedSprite = travelerSpritePreloads.get(spritePath);
+          if (!preloadedSprite) {
+            throw new Error("找不到角色圖片預載項目：" + spritePath);
+          }
+          if (travelerSprite.src !== preloadedSprite.src) {
+            travelerSprite.src = preloadedSprite.src;
           }
         }
 
