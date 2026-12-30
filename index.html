@@ -73,6 +73,7 @@
             <img class="traveler__sprite" id="traveler-sprite" src="RW1.PNG" alt="女性漫遊角色">
           </div>
         </div>
+        <button class="restart-button" id="restart-button" type="button">重新開始</button>
       </div>
       <header class="intro">
         <p class="eyebrow">DO NOT STARE</p>
@@ -133,6 +134,7 @@
         const lamps = document.querySelectorAll(".wall-lamp");
         const traveler = document.getElementById("traveler");
         const travelerSprite = document.getElementById("traveler-sprite");
+        const restartButton = document.getElementById("restart-button");
         const candleLight = document.getElementById("candle-light");
         const intro = document.querySelector(".intro");
         const positionLabel = document.getElementById("position");
@@ -171,6 +173,16 @@
           "RWC2.PNG"
         ];
         const travelerSpritePreloads = new Map();
+        const travelerSpriteBounds = {
+          "LW1.PNG": { left: 191, top: 12, right: 640, bottom: 755 },
+          "LW2.PNG": { left: 189, top: 11, right: 641, bottom: 758 },
+          "LWC1.png": { left: 402, top: 32, right: 1706, bottom: 2014 },
+          "LWC2 .png": { left: 433, top: 29, right: 1708, bottom: 2022 },
+          "RW1.PNG": { left: 127, top: 12, right: 576, bottom: 755 },
+          "RW2.PNG": { left: 127, top: 12, right: 576, bottom: 758 },
+          "RWC1.PNG": { left: 341, top: 32, right: 1645, bottom: 2014 },
+          "RWC2.PNG": { left: 341, top: 32, right: 1645, bottom: 2020 }
+        };
         travelerSpritePaths.forEach(function (source) {
           const image = new Image();
           image.decoding = "async";
@@ -206,7 +218,7 @@
           d2: { front: "記錄古堡最後一場盛大舞會的群像，杯觥交錯、燈火輝煌，像是一場永不散場的歡迎儀式。", back: "賓客看似在敬酒，其實每個人都站在原地動彈不得；數到最後會發現席次之外多出一個影子——「第三聲鐘響時，輪到你舉杯」。" },
           d3: { front: "女主人習慣在午夜前點起燭火寫信，字跡工整、封蠟完好，彷彿每一封都在等待回音。", back: "信紙其實從未寄出過，收信人名單裡全是歷代訪客的名字；唯獨第一頁角落用極淡的墨寫著「零封寄出——沒有人離開過這裡」。" },
           d4: { front: "回眸凝視的少女，耳際的珍珠在燭光下溫潤圓滿，像正準備吐出一個祕密。", back: "她的笑容不是情緒，而是「檢查訪客是否聽話」的開關；信紙背面壓著一滴乾涸的印記：「第七次回頭前，把她的嘴角收好」。" },
-          d5: { front: "女主人全盛時期的肖像，只允許畫師描繪左側臉龐，要求畫廊裡永遠保持安靜。", back: "她刻意只露出一半，是因為另一半已經不是人臉。" },
+          d5: { front: "女主人全盛時期的肖像，只允許畫師描繪左側臉龐，要求畫廊裡永遠保持安靜。", back: "她刻意只露出一半，是因為另一半已經不是人臉；安東尼·范·戴克用鉛筆劃了一道刮痕：「一隻眼睛就夠了，別讓她轉正」。" },
           d6: { front: "垂墜的耳飾捕捉著微弱光線，像是一只安靜的耳朵。", back: "她把耳朵轉向這個方向，是在替城堡主人數著，你還剩幾次呼吸。" },
           d7: { front: "貼合頸間的珍珠串鍊，象徵貴族的克制與體面。", back: "珍珠貼得那麼緊，是為了勒住她即將說出口的警告" },
           d8: { front: "帶著露水的淡粉色花束，替室內留下一抹清甜香氣。", back: "花朵只是用來遮擋視線的裝飾。再往畫框最底下看一點……" },
@@ -297,7 +309,7 @@
         };
         const lampAdjustments = {
           "left-lamp": { x: -256, y: 0, scale: 1.95 },
-          "right-lamp": { x: 1136, y: 0, scale: 1.95 }
+          "right-lamp": { x: 1136 - 80, y: 0, scale: 1.95 }
         };
 
         galleryWall.style.left = galleryOffset + "px";
@@ -394,6 +406,19 @@
           if (travelerSprite.src !== preloadedSprite.src) {
             travelerSprite.src = preloadedSprite.src;
           }
+          const bounds = travelerSpriteBounds[spritePath];
+          const image = preloadedSprite;
+          const clip = [
+            (bounds.top / image.naturalHeight) * 100,
+            ((image.naturalWidth - bounds.right) / image.naturalWidth) * 100,
+            ((image.naturalHeight - bounds.bottom) / image.naturalHeight) * 100,
+            (bounds.left / image.naturalWidth) * 100
+          ];
+          const clipPath = "inset(" + clip.map(function (value) {
+            return value + "%";
+          }).join(" ") + ")";
+          travelerSprite.style.clipPath = clipPath;
+          travelerSprite.style.webkitClipPath = clipPath;
         }
 
         function positionCandleLight() {
@@ -533,6 +558,43 @@
           artworkModal.setAttribute("aria-hidden", "true");
           if (lastFocusedArtwork) lastFocusedArtwork.focus();
         }
+
+        function restartExperience() {
+          keys.clear();
+          isEscaping = false;
+          hasEscaped = false;
+          isDark = false;
+          travelerX = 0;
+          cameraX = 0;
+          travelerDirection = 1;
+          walkFrame = 1;
+          wasMoving = false;
+          escapeTargetX = 0;
+          previousLabel = "";
+          positionLabel.hidden = false;
+          positionLabel.textContent = "探索房間";
+          hallwayDoor.classList.remove("is-open");
+          hallwayDoor.disabled = false;
+          hallwayDoor.setAttribute("aria-label", "長廊盡頭的門");
+          hallwayDoorImage.src = "門.png";
+          doorLockModal.hidden = true;
+          doorLockModal.setAttribute("aria-hidden", "true");
+          artworkModal.hidden = true;
+          artworkModal.setAttribute("aria-hidden", "true");
+          escapeEnding.hidden = true;
+          escapeEnding.setAttribute("aria-hidden", "true");
+          escapeEnding.classList.remove("is-visible");
+          introDismissed = true;
+          intro.classList.add("is-dismissed");
+          ambienceStarted = false;
+          ambienceStarting = false;
+          ambienceStopped = false;
+          updateLighting();
+          render();
+          startAmbience();
+        }
+
+        restartButton.addEventListener("click", restartExperience);
 
         artworks.forEach(function (artwork) {
           artwork.setAttribute("tabindex", "0");

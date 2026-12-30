@@ -56,6 +56,22 @@ button {
   will-change: transform;
 }
 
+.restart-button {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 50;
+  padding: 8px 14px;
+  border: 1px solid rgb(231 189 138 / 58%);
+  border-radius: 4px;
+  background: rgb(18 10 9 / 78%);
+  color: #fff3e1;
+  font-family: "Huiwen Ming", "Noto Serif TC", serif;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
 .hallway-door {
   position: absolute;
   bottom: 0;
@@ -403,8 +419,8 @@ h1 {
   width: min(600px, 70vh);
   aspect-ratio: 1;
   transform-origin: center bottom;
-  filter: drop-shadow(0 5px 3px rgb(0 0 0 / 28%));
 }
+
 
 .traveler__sprite {
   display: block;
